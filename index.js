@@ -1,27 +1,3 @@
-function getStepLogger(manager) {
-    try {
-        if (manager && typeof manager.getLogger === "function") {
-            return manager.getLogger();
-        }
-    }
-    catch (_error) {
-        // Ignore and fall back to console logger.
-    }
-    return {
-        info: function (message) { if (typeof console !== "undefined" && console.log) { console.log(message); } },
-        warn: function (message) { if (typeof console !== "undefined" && console.warn) { console.warn(message); } },
-        error: function (message) { if (typeof console !== "undefined" && console.error) { console.error(message); } },
-        severe: function (message) { if (typeof console !== "undefined" && console.error) { console.error(message); } }
-    };
-}
-
-/**
- * STEP Business Rule
- * Trademark: AI Labz Ltd (TM)
- * Purpose: Describe the rule intent and expected side effects.
- * Notes: Keep transactions short and avoid repeated writes in loops.
- */
-
 const {
     Client,
     GatewayIntentBits,
@@ -64,16 +40,10 @@ const client = new Client({
 // ⚙️ СЕРВЕРИЙН БҮХ ID-НУУД
 // ==========================================
 const CONFIG = {
-    TOKEN: process.env.TOKEN || 'ТАНЫ_БОТЫН_TOKEN',
+    TOKEN: process.env.TOKEN, // Засвар: Render дээрх Environment хувьсагчаас шууд уншина
     GUILD_ID: '1571166756355969134',
     ADMIN_ROLE_ID: '1571166796873080965',
     AUTO_ROLE_ID: null,
-
-    // CS2 болон Тоглоомын Role ID-нууд
-    ROLE_AWP: 'AWP_ROLE_ID',               // Хэрэв CS2 байрлал хэрэгтэй бол ID-гаа энд тавина
-    ROLE_RIFLER: 'RIFLER_ROLE_ID',
-    ROLE_IGL: 'IGL_ROLE_ID',
-    ROLE_SUPPORT: 'SUPPORT_ROLE_ID',
 
     // Шинэ тоглоомын Role ID-нууд
     ROLE_CS: '1571357618398699640',       // Counter Strike
@@ -91,11 +61,6 @@ const CONFIG = {
     MOD_LOG_ID: '1571216408073736333'
 };
 
-/**
- * STEP business rule function: formatTime.
- * TODO: Describe purpose, side effects, and expected node/context state.
- * @param {*} timestamp
- */
 function formatTime(timestamp) {
     return `<t:${Math.floor(timestamp / 1000)}:F> (<t:${Math.floor(timestamp / 1000)}:R>)`;
 }
@@ -103,10 +68,6 @@ function formatTime(timestamp) {
 client.once('ready', () => {
     console.log(`✅ ${client.user.tag} амжилттай аслаа!`);
 
-    /**
- * STEP business rule function: updateStatus.
- * TODO: Describe purpose, side effects, and expected node/context state.
- */
     const updateStatus = () => {
         const guild = client.guilds.cache.get(CONFIG.GUILD_ID);
         const count = guild ? guild.memberCount : 0;
@@ -260,7 +221,6 @@ client.on('messageCreate', async (message) => {
 
     const isAdmin = message.member.permissions.has(PermissionsBitField.Flags.Administrator);
 
-    // Auto-Mod: Discord invite link хамгаалалт
     if (!isAdmin && /(discord\.gg\/|discord\.com\/invite\/)/i.test(message.content)) {
         await message.delete().catch(() => {});
         const warn = await message.channel.send(`⚠️ ${message.author}, серверийн урилга линк явуулахыг хориглоно!`);
